@@ -2,6 +2,7 @@ package br.com.escola;
 
 import java.time.LocalDate;
 import java.time.Period;
+import java.util.Objects;
 
 public class Aluno {
     private final String nome;
@@ -11,11 +12,22 @@ public class Aluno {
     private final String endereco;
 
     public Aluno(String nome, String cpf, LocalDate dataNascimento, String email, String endereco) {
-        this.nome = nome;
-        this.cpf = cpf;
-        this.dataNascimento = dataNascimento;
-        this.email = email;
-        this.endereco = endereco;
+        this.nome = textoObrigatorio(nome, "nome");
+        this.cpf = ValidadorCpf.normalizar(cpf);
+        this.dataNascimento = Objects.requireNonNull(dataNascimento, "dataNascimento");
+        this.email = textoObrigatorio(email, "email");
+        this.endereco = textoObrigatorio(endereco, "endereco");
+    }
+
+    private static String textoObrigatorio(String valor, String campo) {
+        if (valor == null || valor.isBlank()) {
+            throw new IllegalArgumentException(campo + " é obrigatório.");
+        }
+        return valor.trim();
+    }
+
+    public int calcularIdade(LocalDate dataReferencia) {
+        return Period.between(dataNascimento, Objects.requireNonNull(dataReferencia)).getYears();
     }
 
     public String getNome() {
@@ -36,9 +48,5 @@ public class Aluno {
 
     public String getEndereco() {
         return endereco;
-    }
-
-    public int calcularIdade(LocalDate dataReferencia) {
-        return Period.between(dataNascimento, dataReferencia).getYears();
     }
 }
