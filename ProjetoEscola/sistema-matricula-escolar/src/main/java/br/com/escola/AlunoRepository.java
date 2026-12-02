@@ -7,6 +7,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.time.LocalDate;
+import java.util.Optional;
 
 public class AlunoRepository {
     private final String url;
@@ -26,7 +28,7 @@ public class AlunoRepository {
         try (Connection connection = DriverManager.getConnection(url);
              PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             statement.setString(1, aluno.getNome());
-            statement.setString(2, aluno.getCpf());
+            statement.setString(2, normalizarCpf(aluno.getCpf()));
             statement.setString(3, aluno.getDataNascimento().toString());
             statement.setString(4, aluno.getEmail());
             statement.setString(5, aluno.getEndereco());
@@ -39,6 +41,68 @@ public class AlunoRepository {
             }
         }
         throw new SQLException("O SQLite não retornou o número da matrícula gerado.");
+    }
+
+    public Optional<Aluno> buscarPorMatricula(int matricula) throws SQLException {
+        String sql = "SELECT matricula, nome, cpf, data_nascimento, email, endereco "
+                + "FROM alunos WHERE matricula = ?";
+        try (Connection connection = DriverManager.getConnection(url);
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, matricula);
+            try (ResultSet result = statement.executeQuery()) {
+                return result.next() ? Optional.of(mapearAluno(result)) : Optional.empty();
+            }
+        }
+    }
+
+    public Optional<Aluno> buscarPorCpf(String cpf) throws SQLException {
+        String sql = "SELECT matricula, nome, cpf, data_nascimento, email, endereco "
+                + "FROM alunos WHERE cpf = ?";
+        try (Connection connection = DriverManager.getConnection(url);
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, cpf.replaceAll("\\D", ""));
+            try (ResultSet result = statement.executeQuery()) {
+                return result.next() ? Optional.of(mapearAluno(result)) : Optional.empty();
+            }
+        }
+    }
+
+    public boolean atualizar(int matricula, Aluno aluno) throws SQLException {
+        String sql = "UPDATE alunos SET nome = ?, cpf = ?, data_nascimento = ?, email = ?, endereco = ? "
+                + "WHERE matricula = ?";
+        try (Connection connection = DriverManager.getConnection(url);
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, aluno.getNome());
+            statement.setString(2, normalizarCpf(aluno.getCpf()));
+            statement.setString(3, aluno.getDataNascimento().toString());
+            statement.setString(4, aluno.getEmail());
+            statement.setString(5, aluno.getEndereco());
+            statement.setInt(6, matricula);
+            return statement.executeUpdate() > 0;
+        }
+    }
+
+    public boolean excluir(int matricula) throws SQLException {
+        String sql = "DELETE FROM alunos WHERE matricula = ?";
+        try (Connection connection = DriverManager.getConnection(url);
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, matricula);
+            return statement.executeUpdate() > 0;
+        }
+    }
+
+    private Aluno mapearAluno(ResultSet result) throws SQLException {
+        return new Aluno(
+                result.getInt("matricula"),
+                result.getString("nome"),
+                result.getString("cpf"),
+                LocalDate.parse(result.getString("data_nascimento")),
+                result.getString("email"),
+                result.getString("endereco"));
+    }
+
+    private String normalizarCpf(String cpf) {
+        return cpf.replaceAll("\\D", "");
     }
 
     private void criarTabela() throws SQLException {

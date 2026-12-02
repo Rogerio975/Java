@@ -3,6 +3,7 @@ package br.com.escola;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.util.Optional;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -41,6 +42,35 @@ public class AppTest {
 
             assertTrue(primeiraMatricula > 0);
             assertEquals(primeiraMatricula + 1, segundaMatricula);
+        } finally {
+            Files.deleteIfExists(database);
+        }
+    }
+
+    @Test
+    public void searchesUpdatesAndDeletesStudents() throws Exception {
+        Path database = Files.createTempFile("matriculas-crud", ".db");
+        try {
+            AlunoRepository repository = new AlunoRepository(database.toString());
+            int matricula = repository.registrar(new Aluno("Ana", "529.982.247-25",
+                    LocalDate.of(2000, 6, 15), "ana@example.com", "Rua A"));
+
+            Optional<Aluno> encontradoPorMatricula = repository.buscarPorMatricula(matricula);
+            Optional<Aluno> encontradoPorCpf = repository.buscarPorCpf("529.982.247-25");
+            assertTrue(encontradoPorMatricula.isPresent());
+            assertTrue(encontradoPorCpf.isPresent());
+            assertEquals(Integer.valueOf(matricula), encontradoPorCpf.get().getMatricula());
+            assertEquals("Ana", encontradoPorMatricula.get().getNome());
+
+            Aluno atualizado = new Aluno("Ana Souza", "11144477735",
+                    LocalDate.of(2000, 6, 15), "ana.souza@example.com", "Rua B");
+            assertTrue(repository.atualizar(matricula, atualizado));
+            assertFalse(repository.buscarPorCpf("52998224725").isPresent());
+            assertEquals("Ana Souza", repository.buscarPorCpf("11144477735").get().getNome());
+
+            assertTrue(repository.excluir(matricula));
+            assertFalse(repository.buscarPorMatricula(matricula).isPresent());
+            assertFalse(repository.excluir(matricula));
         } finally {
             Files.deleteIfExists(database);
         }
