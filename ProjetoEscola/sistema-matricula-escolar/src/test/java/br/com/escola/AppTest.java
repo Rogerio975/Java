@@ -5,11 +5,11 @@ import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.Optional;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 public class AppTest {
     @Test
@@ -35,8 +35,12 @@ public class AppTest {
             Aluno aluno = new Aluno("Ana", "52998224725", LocalDate.of(2000, 6, 15),
                     "ana@example.com", "Rua A");
 
-            int primeiraMatricula = new AlunoRepository(database.toString()).registrar(aluno);
-            int segundaMatricula = new AlunoRepository(database.toString()).registrar(
+            AlunoRepository repository = new AlunoRepository(
+                    "jdbc:sqlite:" + database,
+                    "",
+                    "");
+            int primeiraMatricula = repository.registrar(aluno);
+            int segundaMatricula = repository.registrar(
                     new Aluno("Bia", "11144477735", LocalDate.of(2001, 1, 10),
                             "bia@example.com", "Rua B"));
 
@@ -51,7 +55,10 @@ public class AppTest {
     public void searchesUpdatesAndDeletesStudents() throws Exception {
         Path database = Files.createTempFile("matriculas-crud", ".db");
         try {
-            AlunoRepository repository = new AlunoRepository(database.toString());
+            AlunoRepository repository = new AlunoRepository(
+                    "jdbc:sqlite:" + database,
+                    "",
+                    "");
             int matricula = repository.registrar(new Aluno("Ana", "529.982.247-25",
                     LocalDate.of(2000, 6, 15), "ana@example.com", "Rua A"));
 
