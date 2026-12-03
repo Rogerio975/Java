@@ -18,7 +18,7 @@ public final class Conexao {
 
     private static final String URL = env("DB_URL", "jdbc:postgresql://localhost:5432/escola");
     private static final String USUARIO = env("DB_USER", "postgres");
-    private static final String SENHA = env("DB_PASSWORD", "postgres");
+    private static final String SENHA = env("DB_PASSWORD", "Salvador@2026");
 
     private Conexao() {
     }

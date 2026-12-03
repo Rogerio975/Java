@@ -1,11 +1,14 @@
--- Esquema do banco de dados "escola".
--- Observação: a aplicação já executa estes comandos automaticamente ao iniciar
--- (CREATE ... IF NOT EXISTS). Este arquivo serve para criação manual / documentação.
---
--- Criar o banco:  CREATE DATABASE escola;
+-- Execute com psql conectado a um banco existente (por exemplo, postgres).
+-- PostgreSQL não oferece CREATE DATABASE IF NOT EXISTS; \gexec executa
+-- CREATE DATABASE somente quando escola ainda não existe.
+SELECT 'CREATE DATABASE escola'
+WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'escola')
+\gexec
+
+\connect escola
 
 -- Sequência usada na geração do número de matrícula (ano + 6 dígitos, ex.: 2026000001)
-CREATE SEQUENCE IF NOT EXISTS seq_matricula START 1 MAXVALUE 999999;
+CREATE SEQUENCE IF NOT EXISTS seq_matricula START WITH 1 MAXVALUE 999999;
 
 CREATE TABLE IF NOT EXISTS alunos (
     id              BIGSERIAL    PRIMARY KEY,
