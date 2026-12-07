@@ -1,10 +1,10 @@
-# Matrícula de Alunos (Java + Maven + PostgreSQL/JDBC)
+# Matrícula de Alunos (JavaFX + Maven + PostgreSQL/JDBC)
 
-Aplicação de console para matrícula de alunos.
+Aplicação desktop JavaFX para matrícula de alunos.
 
 ## Funcionalidades
 
-- Cadastro com nome, CPF, data de nascimento, e-mail e endereço (entrada pelo teclado)
+- Cadastro com nome, CPF, data de nascimento, e-mail e endereço
 - **Validação matemática do CPF** (dígitos verificadores, módulo 11; rejeita sequências repetidas)
 - **Idade** exibida a partir da data de nascimento (calculada, não armazenada)
 - **Número de matrícula automático**: ano + sequência de 6 dígitos do PostgreSQL (ex.: `2026000001`)
@@ -15,14 +15,13 @@ Aplicação de console para matrícula de alunos.
 
 ```
 src/main/java/br/com/escola/matricula/
-├── App.java                          # menu e fluxo de console
+├── App.java                          # ponto de entrada compatível com execução direta no IDE
+├── MatriculaApplication.java         # interface JavaFX e fluxo da aplicação
 ├── db/Conexao.java                   # conexão JDBC (variáveis de ambiente)
 ├── model/Aluno.java
 ├── repository/AlunoRepository.java   # CRUD: inserir, buscar, listar, atualizar, excluir
 ├── repository/CpfDuplicadoException.java
-└── util/
-    ├── CpfValidator.java             # validação e formatação de CPF
-    └── Entrada.java                  # leitura e validação de dados do teclado
+└── util/CpfValidator.java             # validação e formatação de CPF
 ```
 
 ## Pré-requisitos
@@ -30,6 +29,7 @@ src/main/java/br/com/escola/matricula/
 - JDK 17+
 - Maven 3.8+
 - PostgreSQL 12+
+- Ambiente gráfico compatível com JavaFX
 
 ## Banco de dados
 
@@ -57,19 +57,18 @@ Variáveis de ambiente (valores padrão entre parênteses):
 ## Executar
 
 ```bash
-# direto pelo Maven
-mvn compile exec:java
-
-# ou gerando o JAR executável
-mvn package
-java -jar target/matricula-alunos-1.0.0-shaded.jar
+# compilar e executar a aplicação JavaFX
+mvn clean javafx:run
 ```
 
-Testes (validação de CPF): `mvn test`
+Testes: `mvn test`
 
 ## Observações
 
-- Datas no formato `dd/mm/aaaa`.
+- Selecione um aluno na tabela para editar ou excluir seus dados.
+- Use a busca por matrícula ou CPF para localizar alunos.
+- A matrícula é gerada automaticamente no cadastro; não pode ser alterada.
+- Datas de nascimento são escolhidas pelo seletor de data.
 - Em **editar** e **excluir** informe a matrícula (10 dígitos) ou o CPF (11 dígitos, com ou sem máscara).
 - Ao editar, pressione ENTER para manter o valor atual de cada campo. A matrícula nunca muda.
 - A sequência de matrícula é limitada a 999.999 alunos (a aplicação falha explicitamente ao esgotar).
