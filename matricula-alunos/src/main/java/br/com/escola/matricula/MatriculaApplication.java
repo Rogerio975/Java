@@ -21,6 +21,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.TextFormatter;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -141,6 +142,8 @@ public class MatriculaApplication extends Application {
         matriculaField.setPromptText("Gerada automaticamente ao salvar");
         nomeField.setPromptText("Nome completo");
         cpfField.setPromptText("000.000.000-00");
+        cpfField.setTextFormatter(new TextFormatter<String>(change ->
+                CpfValidator.somenteDigitos(change.getControlNewText()).length() <= 11 ? change : null));
         nascimentoPicker.setPromptText("dd/mm/aaaa");
         nascimentoPicker.valueProperty().addListener((observable, anterior, nascimento) -> atualizarIdade());
         idadeLabel.setStyle("-fx-font-size: 12px; -fx-text-fill: #64748b;");
