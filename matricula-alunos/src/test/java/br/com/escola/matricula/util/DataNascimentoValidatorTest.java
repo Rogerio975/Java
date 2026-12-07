@@ -26,19 +26,22 @@ class DataNascimentoValidatorTest {
 
     @Test
     void rejeitaDataAnteriorAoLimiteDeIdade() {
-        assertThrows(IllegalArgumentException.class,
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
                 () -> DataNascimentoValidator.validar(LocalDate.of(1906, 6, 14), REFERENCIA));
+        assertEquals(IllegalArgumentException.class, exception.getClass());
     }
 
     @Test
     void rejeitaDataFutura() {
-        assertThrows(IllegalArgumentException.class,
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
                 () -> DataNascimentoValidator.validar(LocalDate.of(2026, 6, 16), REFERENCIA));
+        assertEquals(IllegalArgumentException.class, exception.getClass());
     }
 
     @Test
     void rejeitaDataAusente() {
-        assertThrows(IllegalArgumentException.class,
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
                 () -> DataNascimentoValidator.validar(null, REFERENCIA));
+        assertEquals(IllegalArgumentException.class, exception.getClass());
     }
 }

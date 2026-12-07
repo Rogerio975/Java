@@ -1,16 +1,15 @@
--- Execute com psql conectado a um banco existente (por exemplo, postgres).
--- PostgreSQL não oferece CREATE DATABASE IF NOT EXISTS; \gexec executa
--- CREATE DATABASE somente quando escola ainda não existe.
-SELECT 'CREATE DATABASE escola'
-WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'escola')
-\gexec
-
-\connect escola
+-- Execute este script com psql já conectado ao banco "escola".
+-- Por exemplo: psql -d escola -f schema.sql
 
 -- Sequência usada na geração do número de matrícula (ano + 6 dígitos, ex.: 2026000001)
-CREATE SEQUENCE IF NOT EXISTS seq_matricula START WITH 1 MAXVALUE 999999;
+CREATE SEQUENCE seq_matricula
+    START WITH 1
+    INCREMENT BY 1
+    MINVALUE 1
+    MAXVALUE 999999
+    NO CYCLE;
 
-CREATE TABLE IF NOT EXISTS alunos (
+CREATE TABLE alunos (
     id              BIGSERIAL    PRIMARY KEY,
     matricula       VARCHAR(10)  NOT NULL,
     nome            VARCHAR(150) NOT NULL,
@@ -21,5 +20,5 @@ CREATE TABLE IF NOT EXISTS alunos (
     criado_em       TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT uq_alunos_matricula UNIQUE (matricula),
     CONSTRAINT uq_alunos_cpf       UNIQUE (cpf),
-    CONSTRAINT ck_alunos_cpf       CHECK (cpf ~ '^[0-9]{11}$')
+    CONSTRAINT ck_alunos_cpf       CHECK (regexp_match(cpf, '^[0-9]{11}$') IS NOT NULL)
 );

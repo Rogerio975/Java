@@ -14,7 +14,7 @@ Aplicação desktop JavaFX para matrícula de alunos.
 
 ## Estrutura
 
-```
+```text
 src/main/java/br/com/escola/matricula/
 ├── App.java                          # ponto de entrada compatível com execução direta no IDE
 ├── MatriculaApplication.java         # interface JavaFX e fluxo da aplicação
