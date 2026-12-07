@@ -12,6 +12,7 @@ import javafx.application.Platform;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
 import javafx.geometry.Insets;
+import javafx.geometry.Orientation;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
@@ -19,6 +20,8 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
+import javafx.scene.control.SplitPane;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
@@ -80,8 +83,8 @@ public class MatriculaApplication extends Application {
         configurarTabela();
         BorderPane root = criarLayout();
         Scene scene = new Scene(root, 1120, 720);
-        stage.setMinWidth(920);
-        stage.setMinHeight(620);
+        stage.setMinWidth(640);
+        stage.setMinHeight(500);
         stage.setScene(scene);
         stage.show();
         atualizarTabela();
@@ -128,6 +131,8 @@ public class MatriculaApplication extends Application {
         });
 
         HBox busca = new HBox(10, buscaField, buscarButton, limparBuscaButton);
+        buscaField.setMinWidth(0);
+        HBox.setHgrow(buscaField, Priority.ALWAYS);
         busca.setAlignment(Pos.CENTER_LEFT);
         busca.setPadding(new Insets(14));
         busca.setStyle("-fx-background-color: white; -fx-background-radius: 10;");
@@ -137,13 +142,24 @@ public class MatriculaApplication extends Application {
         return cabecalho;
     }
 
-    private HBox criarConteudo() {
+    private ScrollPane criarConteudo() {
         VBox formulario = criarFormulario();
         VBox lista = criarLista();
-        HBox.setHgrow(lista, Priority.ALWAYS);
-        HBox conteudo = new HBox(18, formulario, lista);
-        conteudo.setAlignment(Pos.TOP_LEFT);
-        return conteudo;
+
+        SplitPane conteudo = new SplitPane(formulario, lista);
+        conteudo.setMinSize(0, 0);
+        conteudo.setDividerPositions(0.35);
+
+        ScrollPane rolagem = new ScrollPane(conteudo);
+        rolagem.setFitToWidth(true);
+        rolagem.setPannable(true);
+        rolagem.setStyle("-fx-background-color: transparent; -fx-background: transparent;");
+        rolagem.viewportBoundsProperty().addListener((observable, anterior, limites) -> {
+            boolean estreito = limites.getWidth() < 900;
+            conteudo.setOrientation(estreito ? Orientation.VERTICAL : Orientation.HORIZONTAL);
+            conteudo.setDividerPositions(estreito ? 0.58 : 0.35);
+        });
+        return rolagem;
     }
 
     private VBox criarFormulario() {
@@ -191,7 +207,8 @@ public class MatriculaApplication extends Application {
         VBox cartao = new VBox(18, formulario, acoes);
         cartao.setPadding(new Insets(20));
         cartao.setPrefWidth(350);
-        cartao.setMinWidth(320);
+        cartao.setMinWidth(0);
+        cartao.setMaxWidth(Double.MAX_VALUE);
         cartao.setStyle("-fx-background-color: white; -fx-background-radius: 10;");
         return cartao;
     }
@@ -212,7 +229,6 @@ public class MatriculaApplication extends Application {
         lista.setPadding(new Insets(20));
         lista.setStyle("-fx-background-color: white; -fx-background-radius: 10;");
         VBox.setVgrow(tabela, Priority.ALWAYS);
-        HBox.setHgrow(lista, Priority.ALWAYS);
         return lista;
     }
 
@@ -248,6 +264,7 @@ public class MatriculaApplication extends Application {
     }
 
     private void configurarCampoDataNascimento() {
+        nascimentoPicker.setEditable(true);
         nascimentoPicker.setConverter(new StringConverter<>() {
             @Override
             public String toString(LocalDate data) {
@@ -261,6 +278,19 @@ public class MatriculaApplication extends Application {
         });
 
         nascimentoPicker.getEditor().setTextFormatter(new TextFormatter<>(change -> {
+            String textoAtual = change.getControlText();
+            int inicioRemocao = change.getRangeStart();
+            int fimRemocao = change.getRangeEnd();
+            if (change.isDeleted() && fimRemocao - inicioRemocao == 1
+                    && textoAtual.charAt(inicioRemocao) == '/') {
+                if (change.getControlCaretPosition() == fimRemocao && inicioRemocao > 0) {
+                    change.setRange(inicioRemocao - 1, fimRemocao);
+                } else if (change.getControlCaretPosition() == inicioRemocao
+                        && fimRemocao < textoAtual.length()) {
+                    change.setRange(inicioRemocao, fimRemocao + 1);
+                }
+            }
+
             String texto = change.getControlNewText();
             if (!texto.matches("[0-9/]*")) {
                 return null;
