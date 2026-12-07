@@ -26,7 +26,7 @@ import javafx.scene.control.TextFormatter;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
-import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.util.StringConverter;
@@ -105,12 +105,15 @@ public class MatriculaApplication extends Application {
         subtitulo.setStyle("-fx-font-size: 13px; -fx-text-fill: #64748b;");
 
         VBox textos = new VBox(4, titulo, subtitulo);
-        Region espaco = new Region();
-        HBox.setHgrow(espaco, Priority.ALWAYS);
+        textos.setAlignment(Pos.CENTER);
+        titulo.setMaxWidth(Double.MAX_VALUE);
+        titulo.setAlignment(Pos.CENTER);
+        subtitulo.setMaxWidth(Double.MAX_VALUE);
+        subtitulo.setAlignment(Pos.CENTER);
         totalLabel.setStyle("-fx-font-size: 13px; -fx-text-fill: #475569;");
 
-        HBox linhaTitulo = new HBox(textos, espaco, totalLabel);
-        linhaTitulo.setAlignment(Pos.CENTER_LEFT);
+        StackPane linhaTitulo = new StackPane(textos, totalLabel);
+        StackPane.setAlignment(totalLabel, Pos.CENTER_RIGHT);
         linhaTitulo.setPadding(new Insets(0, 0, 18, 0));
 
         buscaField.setPromptText("Buscar por matrícula ou CPF");
