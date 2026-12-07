@@ -51,11 +51,11 @@ A tabela e a sequência são criadas automaticamente na primeira execução (vej
 
 Variáveis de ambiente (valores padrão entre parênteses):
 
-| Variável      | Padrão                                   |
-|---------------|------------------------------------------|
+| Variável      | Padrão                                  |
+|---------------|-----------------------------------------|
 | `DB_URL`      | `jdbc:postgresql://localhost:5432/escola` |
-| `DB_USER`     | `postgres`                               |
-| `DB_PASSWORD` | `postgres`                               |
+| `DB_USER`     | `postgres`                              |
+| `DB_PASSWORD` | `postgres`                              |
 
 ## Executar
 
