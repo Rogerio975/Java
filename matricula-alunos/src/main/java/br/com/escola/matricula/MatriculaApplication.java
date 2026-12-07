@@ -139,7 +139,7 @@ public class MatriculaApplication extends Application {
         titulo.setStyle("-fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: #172554;");
 
         matriculaField.setEditable(false);
-        matriculaField.setPromptText("Gerada ao cadastrar");
+        matriculaField.setPromptText("Gerada automaticamente ao salvar");
         nomeField.setPromptText("Nome completo");
         cpfField.setPromptText("000.000.000-00");
         nascimentoPicker.setPromptText("dd/mm/aaaa");
@@ -243,7 +243,7 @@ public class MatriculaApplication extends Application {
             Aluno aluno = lerFormulario();
             if (matriculaField.getText().isBlank()) {
                 aluno = repository.inserir(aluno);
-                statusLabel.setText("Aluno matriculado com sucesso.");
+                statusLabel.setText("Aluno matriculado com sucesso. Matrícula: " + aluno.getMatricula());
             } else {
                 aluno.setMatricula(matriculaField.getText());
                 if (!repository.atualizar(aluno)) {
