@@ -17,8 +17,10 @@ CREATE TABLE alunos (
     data_nascimento DATE         NOT NULL,          -- a idade é calculada, não armazenada
     email           VARCHAR(150) NOT NULL,
     endereco        VARCHAR(255) NOT NULL,
+    cep             VARCHAR(8),
     criado_em       TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT uq_alunos_matricula UNIQUE (matricula),
     CONSTRAINT uq_alunos_cpf       UNIQUE (cpf),
-    CONSTRAINT ck_alunos_cpf       CHECK (regexp_match(cpf, '^[0-9]{11}$') IS NOT NULL)
+    CONSTRAINT ck_alunos_cpf       CHECK (regexp_match(cpf, '^[0-9]{11}$') IS NOT NULL),
+    CONSTRAINT ck_alunos_cep       CHECK (cep IS NULL OR regexp_match(cep, '^[0-9]{8}$') IS NOT NULL)
 );

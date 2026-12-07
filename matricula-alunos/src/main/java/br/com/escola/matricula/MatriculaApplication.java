@@ -4,6 +4,7 @@ import br.com.escola.matricula.db.Conexao;
 import br.com.escola.matricula.model.Aluno;
 import br.com.escola.matricula.repository.AlunoRepository;
 import br.com.escola.matricula.repository.CpfDuplicadoException;
+import br.com.escola.matricula.util.CepValidator;
 import br.com.escola.matricula.util.CpfValidator;
 import br.com.escola.matricula.util.DataNascimentoValidator;
 import javafx.application.Application;
@@ -54,6 +55,7 @@ public class MatriculaApplication extends Application {
     private final Label idadeLabel = new Label("A idade será calculada automaticamente.");
     private final TextField emailField = new TextField();
     private final TextField enderecoField = new TextField();
+    private final TextField cepField = new TextField();
     private final TextField buscaField = new TextField();
     private final Label statusLabel = new Label("Pronto");
     private final Label totalLabel = new Label();
@@ -157,6 +159,9 @@ public class MatriculaApplication extends Application {
         idadeLabel.setStyle("-fx-font-size: 12px; -fx-text-fill: #64748b;");
         emailField.setPromptText("aluno@exemplo.com");
         enderecoField.setPromptText("Rua, número, bairro, cidade/UF");
+        cepField.setPromptText("00000-000");
+        cepField.setTextFormatter(new TextFormatter<String>(change ->
+                CepValidator.somenteDigitos(change.getControlNewText()).length() <= 8 ? change : null));
 
         VBox formulario = new VBox(13,
                 titulo,
@@ -166,7 +171,8 @@ public class MatriculaApplication extends Application {
                 campo("Data de nascimento", nascimentoPicker),
                 idadeLabel,
                 campo("E-mail", emailField),
-                campo("Endereço", enderecoField));
+                campo("Endereço", enderecoField),
+                campo("CEP", cepField));
 
         Button novoButton = botao("Novo", "#e2e8f0");
         novoButton.setStyle(estiloBotaoClaro());
@@ -372,7 +378,13 @@ public class MatriculaApplication extends Application {
             throw new IllegalArgumentException("O endereço deve ter de 5 a 255 caracteres.");
         }
 
-        return new Aluno(nome, cpf, nascimento, email, endereco);
+        String cepDigitado = cepField.getText().trim();
+        if (!CepValidator.isValido(cepDigitado)) {
+            throw new IllegalArgumentException("Informe um CEP válido com 8 dígitos.");
+        }
+        String cep = CepValidator.somenteDigitos(cepDigitado);
+
+        return new Aluno(nome, cpf, nascimento, email, endereco, cep);
     }
 
     private void buscarAluno() {
@@ -463,6 +475,7 @@ public class MatriculaApplication extends Application {
         nascimentoPicker.setValue(aluno.getDataNascimento());
         emailField.setText(aluno.getEmail());
         enderecoField.setText(aluno.getEndereco());
+        cepField.setText(CepValidator.formatar(aluno.getCep()));
     }
 
     private void atualizarIdade() {
@@ -486,6 +499,7 @@ public class MatriculaApplication extends Application {
         nascimentoPicker.setValue(null);
         emailField.clear();
         enderecoField.clear();
+        cepField.clear();
     }
 
     private void mostrarErroBanco(SQLException e) {

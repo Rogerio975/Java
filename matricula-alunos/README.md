@@ -4,7 +4,7 @@ Aplicação desktop JavaFX para matrícula de alunos.
 
 ## Funcionalidades
 
-- Cadastro com nome, CPF, data de nascimento, e-mail e endereço
+- Cadastro com nome, CPF, data de nascimento, e-mail, endereço e CEP
 - **Validação matemática do CPF** (dígitos verificadores, módulo 11; rejeita sequências repetidas)
 - **Idade** exibida a partir da data de nascimento (calculada, não armazenada)
 - Data de nascimento validada: não aceita datas futuras nem idade superior a 120 anos
@@ -22,7 +22,9 @@ src/main/java/br/com/escola/matricula/
 ├── model/Aluno.java
 ├── repository/AlunoRepository.java   # CRUD: inserir, buscar, listar, atualizar, excluir
 ├── repository/CpfDuplicadoException.java
-└── util/CpfValidator.java             # validação e formatação de CPF
+└── util/
+    ├── CepValidator.java              # validação e formatação de CEP
+    └── CpfValidator.java              # validação e formatação de CPF
 ```
 
 ## Pré-requisitos
@@ -67,6 +69,7 @@ Testes: `mvn test`
 ## Observações
 
 - Selecione um aluno na tabela para editar ou excluir seus dados.
+- Informe o CEP com 8 dígitos (com ou sem hífen); o campo é obrigatório.
 - Use a busca por matrícula ou CPF para localizar alunos.
 - A matrícula é gerada automaticamente no cadastro; não pode ser alterada.
 - Datas de nascimento podem ser escolhidas no calendário ou digitadas como `ddmmaaaa`; as barras são inseridas automaticamente.

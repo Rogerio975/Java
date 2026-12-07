@@ -35,16 +35,22 @@ public class AlunoRepository {
                 data_nascimento DATE         NOT NULL,
                 email           VARCHAR(150) NOT NULL,
                 endereco        VARCHAR(255) NOT NULL,
+                cep             VARCHAR(8),
                 criado_em       TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
                 CONSTRAINT uq_alunos_matricula UNIQUE (matricula),
                 CONSTRAINT uq_alunos_cpf       UNIQUE (cpf),
-                CONSTRAINT ck_alunos_cpf       CHECK (cpf ~ '^[0-9]{11}$')
+                CONSTRAINT ck_alunos_cpf       CHECK (cpf ~ '^[0-9]{11}$'),
+                CONSTRAINT ck_alunos_cep       CHECK (cep IS NULL OR cep ~ '^[0-9]{8}$')
             )""";
 
-    private static final String COLUNAS = "matricula, nome, cpf, data_nascimento, email, endereco";
+    private static final String SQL_ADICIONAR_CEP =
+            "ALTER TABLE alunos ADD COLUMN IF NOT EXISTS cep VARCHAR(8) "
+                    + "CHECK (cep IS NULL OR cep ~ '^[0-9]{8}$')";
+
+    private static final String COLUNAS = "matricula, nome, cpf, data_nascimento, email, endereco, cep";
 
     private static final String SQL_INSERIR =
-            "INSERT INTO alunos (" + COLUNAS + ") VALUES (?, ?, ?, ?, ?, ?)";
+            "INSERT INTO alunos (" + COLUNAS + ") VALUES (?, ?, ?, ?, ?, ?, ?)";
 
     private static final String SQL_BUSCAR_MATRICULA =
             "SELECT " + COLUNAS + " FROM alunos WHERE matricula = ?";
@@ -56,7 +62,7 @@ public class AlunoRepository {
             "SELECT " + COLUNAS + " FROM alunos ORDER BY nome, matricula";
 
     private static final String SQL_ATUALIZAR =
-            "UPDATE alunos SET nome = ?, cpf = ?, data_nascimento = ?, email = ?, endereco = ? "
+            "UPDATE alunos SET nome = ?, cpf = ?, data_nascimento = ?, email = ?, endereco = ?, cep = ? "
                     + "WHERE matricula = ?";
 
     private static final String SQL_EXCLUIR = "DELETE FROM alunos WHERE matricula = ?";
@@ -69,6 +75,7 @@ public class AlunoRepository {
         try (Connection conn = Conexao.obter(); Statement st = conn.createStatement()) {
             st.execute(SQL_SEQUENCIA);
             st.execute(SQL_TABELA);
+            st.execute(SQL_ADICIONAR_CEP);
         }
     }
 
@@ -93,6 +100,7 @@ public class AlunoRepository {
                 ps.setObject(4, aluno.getDataNascimento());
                 ps.setString(5, aluno.getEmail());
                 ps.setString(6, aluno.getEndereco());
+                ps.setString(7, aluno.getCep());
                 ps.executeUpdate();
             } catch (SQLException e) {
                 if (violouCpfUnico(e)) {
@@ -155,7 +163,8 @@ public class AlunoRepository {
                 ps.setObject(3, aluno.getDataNascimento());
                 ps.setString(4, aluno.getEmail());
                 ps.setString(5, aluno.getEndereco());
-                ps.setString(6, aluno.getMatricula());
+                ps.setString(6, aluno.getCep());
+                ps.setString(7, aluno.getMatricula());
                 return ps.executeUpdate() > 0;
             } catch (SQLException e) {
                 if (violouCpfUnico(e)) {
@@ -219,6 +228,7 @@ public class AlunoRepository {
                 rs.getString("cpf"),
                 rs.getObject("data_nascimento", LocalDate.class),
                 rs.getString("email"),
-                rs.getString("endereco"));
+                rs.getString("endereco"),
+                rs.getString("cep"));
     }
 }

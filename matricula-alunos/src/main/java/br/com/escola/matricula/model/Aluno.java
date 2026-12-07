@@ -17,22 +17,33 @@ public class Aluno {
     private LocalDate dataNascimento;
     private String email;
     private String endereco;
+    private String cep;
 
     public Aluno() {
     }
 
     public Aluno(String nome, String cpf, LocalDate dataNascimento, String email, String endereco) {
-        this(null, nome, cpf, dataNascimento, email, endereco);
+        this(null, nome, cpf, dataNascimento, email, endereco, null);
+    }
+
+    public Aluno(String nome, String cpf, LocalDate dataNascimento, String email, String endereco, String cep) {
+        this(null, nome, cpf, dataNascimento, email, endereco, cep);
     }
 
     public Aluno(String matricula, String nome, String cpf, LocalDate dataNascimento,
                  String email, String endereco) {
+        this(matricula, nome, cpf, dataNascimento, email, endereco, null);
+    }
+
+    public Aluno(String matricula, String nome, String cpf, LocalDate dataNascimento,
+                 String email, String endereco, String cep) {
         this.matricula = matricula;
         this.nome = nome;
         this.cpf = cpf;
         this.dataNascimento = dataNascimento;
         this.email = email;
         this.endereco = endereco;
+        this.cep = cep;
     }
 
     /** Idade em anos completos, calculada em relação à data de hoje. */
@@ -91,5 +102,13 @@ public class Aluno {
 
     public void setEndereco(String endereco) {
         this.endereco = endereco;
+    }
+
+    public String getCep() {
+        return cep;
+    }
+
+    public void setCep(String cep) {
+        this.cep = cep;
     }
 }
