@@ -28,8 +28,13 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import javafx.util.StringConverter;
 
 import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.time.format.DateTimeFormatter;
+import java.time.format.ResolverStyle;
 import java.util.List;
 import java.util.regex.Pattern;
 
@@ -38,6 +43,8 @@ public class MatriculaApplication extends Application {
     private static final Pattern NOME = Pattern.compile("^\\p{L}[\\p{L} .'-]{2,149}$");
     private static final Pattern EMAIL =
             Pattern.compile("^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}$");
+    private static final DateTimeFormatter FORMATO_DATA =
+            DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT);
     private final AlunoRepository repository = new AlunoRepository();
     private final TableView<Aluno> tabela = new TableView<>();
     private final TextField matriculaField = new TextField();
@@ -145,6 +152,7 @@ public class MatriculaApplication extends Application {
         cpfField.setTextFormatter(new TextFormatter<String>(change ->
                 CpfValidator.somenteDigitos(change.getControlNewText()).length() <= 11 ? change : null));
         nascimentoPicker.setPromptText("dd/mm/aaaa");
+        configurarCampoDataNascimento();
         nascimentoPicker.valueProperty().addListener((observable, anterior, nascimento) -> atualizarIdade());
         idadeLabel.setStyle("-fx-font-size: 12px; -fx-text-fill: #64748b;");
         emailField.setPromptText("aluno@exemplo.com");
@@ -230,6 +238,67 @@ public class MatriculaApplication extends Application {
         return new VBox(5, label, controle);
     }
 
+    private void configurarCampoDataNascimento() {
+        nascimentoPicker.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(LocalDate data) {
+                return data == null ? "" : FORMATO_DATA.format(data);
+            }
+
+            @Override
+            public LocalDate fromString(String texto) {
+                return texto == null || texto.isBlank() ? null : LocalDate.parse(texto, FORMATO_DATA);
+            }
+        });
+
+        nascimentoPicker.getEditor().setTextFormatter(new TextFormatter<>(change -> {
+            String texto = change.getControlNewText();
+            if (!texto.matches("[0-9/]*")) {
+                return null;
+            }
+
+            String digitos = texto.replace("/", "");
+            if (digitos.length() > 8) {
+                return null;
+            }
+
+            int posicaoOriginal = Math.min(change.getRangeStart() + change.getText().length(), texto.length());
+            int digitosAntesDoCursor = texto.substring(0, posicaoOriginal).replace("/", "").length();
+            String formatado = formatarDataParcial(digitos);
+            int cursor = calcularPosicaoCursor(digitosAntesDoCursor);
+
+            change.setRange(0, change.getControlText().length());
+            change.setText(formatado);
+            change.setCaretPosition(cursor);
+            change.setAnchor(cursor);
+            return change;
+        }));
+    }
+
+    private String formatarDataParcial(String digitos) {
+        if (digitos.length() >= 4) {
+            return digitos.substring(0, 2) + "/" + digitos.substring(2, 4) + "/"
+                    + digitos.substring(4);
+        }
+        if (digitos.length() == 2) {
+            return digitos + "/";
+        }
+        if (digitos.length() > 2) {
+            return digitos.substring(0, 2) + "/" + digitos.substring(2);
+        }
+        return digitos;
+    }
+
+    private int calcularPosicaoCursor(int quantidadeDigitos) {
+        if (quantidadeDigitos <= 2) {
+            return quantidadeDigitos == 2 ? 3 : quantidadeDigitos;
+        }
+        if (quantidadeDigitos <= 4) {
+            return quantidadeDigitos == 4 ? 6 : quantidadeDigitos + 1;
+        }
+        return quantidadeDigitos + 2;
+    }
+
     private Button botao(String texto, String cor) {
         Button button = new Button(texto);
         button.setMaxWidth(Double.MAX_VALUE);
@@ -282,8 +351,16 @@ public class MatriculaApplication extends Application {
             throw new IllegalArgumentException("Informe um CPF válido.");
         }
 
-        var nascimento = nascimentoPicker.getValue();
+        LocalDate nascimento;
+        try {
+            nascimento = nascimentoPicker.getEditor().getText().isBlank()
+                    ? null
+                    : LocalDate.parse(nascimentoPicker.getEditor().getText(), FORMATO_DATA);
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException("Data inválida. Use o formato dd/mm/aaaa.");
+        }
         DataNascimentoValidator.validar(nascimento);
+        nascimentoPicker.setValue(nascimento);
 
         String email = emailField.getText().trim();
         if (email.length() > 150 || !EMAIL.matcher(email).matches()) {

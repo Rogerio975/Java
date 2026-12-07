@@ -69,7 +69,7 @@ Testes: `mvn test`
 - Selecione um aluno na tabela para editar ou excluir seus dados.
 - Use a busca por matrícula ou CPF para localizar alunos.
 - A matrícula é gerada automaticamente no cadastro; não pode ser alterada.
-- Datas de nascimento são escolhidas pelo seletor de data.
+- Datas de nascimento podem ser escolhidas no calendário ou digitadas como `ddmmaaaa`; as barras são inseridas automaticamente.
 - Em **editar** e **excluir** informe a matrícula (10 dígitos) ou o CPF (11 dígitos, com ou sem máscara).
 - Ao editar, pressione ENTER para manter o valor atual de cada campo. A matrícula nunca muda.
 - A sequência de matrícula é limitada a 999.999 alunos (a aplicação falha explicitamente ao esgotar).
