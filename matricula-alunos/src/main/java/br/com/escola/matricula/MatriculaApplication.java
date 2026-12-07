@@ -5,6 +5,7 @@ import br.com.escola.matricula.model.Aluno;
 import br.com.escola.matricula.repository.AlunoRepository;
 import br.com.escola.matricula.repository.CpfDuplicadoException;
 import br.com.escola.matricula.util.CpfValidator;
+import br.com.escola.matricula.util.DataNascimentoValidator;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.beans.property.ReadOnlyStringWrapper;
@@ -28,7 +29,6 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
 import java.sql.SQLException;
-import java.time.LocalDate;
 import java.util.List;
 import java.util.regex.Pattern;
 
@@ -37,14 +37,13 @@ public class MatriculaApplication extends Application {
     private static final Pattern NOME = Pattern.compile("^\\p{L}[\\p{L} .'-]{2,149}$");
     private static final Pattern EMAIL =
             Pattern.compile("^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}$");
-    private static final int IDADE_MAXIMA = 120;
-
     private final AlunoRepository repository = new AlunoRepository();
     private final TableView<Aluno> tabela = new TableView<>();
     private final TextField matriculaField = new TextField();
     private final TextField nomeField = new TextField();
     private final TextField cpfField = new TextField();
     private final DatePicker nascimentoPicker = new DatePicker();
+    private final Label idadeLabel = new Label("A idade será calculada automaticamente.");
     private final TextField emailField = new TextField();
     private final TextField enderecoField = new TextField();
     private final TextField buscaField = new TextField();
@@ -143,6 +142,8 @@ public class MatriculaApplication extends Application {
         nomeField.setPromptText("Nome completo");
         cpfField.setPromptText("000.000.000-00");
         nascimentoPicker.setPromptText("dd/mm/aaaa");
+        nascimentoPicker.valueProperty().addListener((observable, anterior, nascimento) -> atualizarIdade());
+        idadeLabel.setStyle("-fx-font-size: 12px; -fx-text-fill: #64748b;");
         emailField.setPromptText("aluno@exemplo.com");
         enderecoField.setPromptText("Rua, número, bairro, cidade/UF");
 
@@ -152,6 +153,7 @@ public class MatriculaApplication extends Application {
                 campo("Nome completo", nomeField),
                 campo("CPF", cpfField),
                 campo("Data de nascimento", nascimentoPicker),
+                idadeLabel,
                 campo("E-mail", emailField),
                 campo("Endereço", enderecoField));
 
@@ -277,17 +279,8 @@ public class MatriculaApplication extends Application {
             throw new IllegalArgumentException("Informe um CPF válido.");
         }
 
-        LocalDate nascimento = nascimentoPicker.getValue();
-        if (nascimento == null) {
-            throw new IllegalArgumentException("Informe a data de nascimento.");
-        }
-        LocalDate hoje = LocalDate.now();
-        if (nascimento.isAfter(hoje)) {
-            throw new IllegalArgumentException("A data de nascimento não pode estar no futuro.");
-        }
-        if (nascimento.isBefore(hoje.minusYears(IDADE_MAXIMA))) {
-            throw new IllegalArgumentException("A idade máxima permitida é de 120 anos.");
-        }
+        var nascimento = nascimentoPicker.getValue();
+        DataNascimentoValidator.validar(nascimento);
 
         String email = emailField.getText().trim();
         if (email.length() > 150 || !EMAIL.matcher(email).matches()) {
@@ -390,6 +383,19 @@ public class MatriculaApplication extends Application {
         nascimentoPicker.setValue(aluno.getDataNascimento());
         emailField.setText(aluno.getEmail());
         enderecoField.setText(aluno.getEndereco());
+    }
+
+    private void atualizarIdade() {
+        try {
+            int idade = DataNascimentoValidator.calcularIdade(nascimentoPicker.getValue());
+            idadeLabel.setText("Idade atual: " + idade + (idade == 1 ? " ano" : " anos"));
+            idadeLabel.setStyle("-fx-font-size: 12px; -fx-text-fill: #475569;");
+        } catch (IllegalArgumentException e) {
+            idadeLabel.setText(nascimentoPicker.getValue() == null
+                    ? "A idade será calculada automaticamente."
+                    : e.getMessage());
+            idadeLabel.setStyle("-fx-font-size: 12px; -fx-text-fill: #dc2626;");
+        }
     }
 
     private void limparFormulario() {

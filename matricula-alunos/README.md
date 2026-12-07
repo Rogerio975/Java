@@ -7,6 +7,7 @@ Aplicação desktop JavaFX para matrícula de alunos.
 - Cadastro com nome, CPF, data de nascimento, e-mail e endereço
 - **Validação matemática do CPF** (dígitos verificadores, módulo 11; rejeita sequências repetidas)
 - **Idade** exibida a partir da data de nascimento (calculada, não armazenada)
+- Data de nascimento validada: não aceita datas futuras nem idade superior a 120 anos
 - **Número de matrícula automático**: ano + sequência de 6 dígitos do PostgreSQL (ex.: `2026000001`)
 - Persistência em PostgreSQL com JDBC (`PreparedStatement`)
 - Buscar por matrícula, buscar por CPF, listar, **editar** e **excluir** (por matrícula ou CPF)
