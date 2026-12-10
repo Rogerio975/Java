@@ -40,7 +40,7 @@ public class LoginApp extends Application {
         botaoEntrar.setMaxWidth(Double.MAX_VALUE);
         botaoEntrar.setOnAction(e -> entrar());
 
-        Hyperlink linkSenha = new Hyperlink("Clique aqui se esqueceu a senha");
+        Hyperlink linkSenha = new Hyperlink("Clique aqui se esqueceu a senha.");
         linkSenha.setOnAction(e -> informar(stage, "Recuperar senha",
                 "A recuperação de senha ainda não foi implementada."));
 
