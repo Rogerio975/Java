@@ -2,7 +2,10 @@
 
 Requisitos: JDK 17 ou superior e Maven.
 
-- Pelo terminal: mvn javafx:run
-- Pela IDE: execute a classe br.com.login.Launcher (não a LoginApp)
+    mvn javafx:run
 
-A autenticação real deve ser implementada no método entrar() de LoginApp.java.
+Arquivos:
+- src/main/java/br/com/login/LoginApp.java  (tela e validação)
+- src/main/resources/style.css              (tema escuro)
+
+A autenticação real deve ser implementada no método entrar().
