@@ -13,8 +13,20 @@
     -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.45), 24, 0, 0, 8);
 }
 .label { -fx-text-fill: #c9d4e8; }
-.titulo { -fx-text-fill: white; -fx-font-size: 24px; -fx-font-weight: bold; }
-.subtitulo { -fx-text-fill: #8697b5; -fx-font-size: 12px; -fx-padding: 0 0 12 0; }
+.titulo {
+    -fx-text-fill: white;
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-alignment: center;
+    -fx-alignment: center;
+}
+.subtitulo {
+    -fx-text-fill: #8697b5;
+    -fx-font-size: 12px;
+    -fx-padding: 0 0 12 0;
+    -fx-text-alignment: center;
+    -fx-alignment: center;
+}
 .erro { -fx-text-fill: #ff8a8a; -fx-font-size: 12px; }
 .text-field {
     -fx-background-color: #0b1426;
