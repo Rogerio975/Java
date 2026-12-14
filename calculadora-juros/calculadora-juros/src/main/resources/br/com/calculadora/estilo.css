@@ -1,0 +1,15 @@
+.root {
+    -fx-base: #16233a;
+    -fx-background: #0f1a2e;
+    -fx-control-inner-background: #16233a;
+    -fx-accent: #2f6fed;
+    -fx-focus-color: #4f8cff;
+    -fx-font-size: 14px;
+}
+.titulo { -fx-font-size: 22px; -fx-font-weight: bold; }
+.button { -fx-background-color: #2f6fed; -fx-text-fill: white; -fx-padding: 8 24; -fx-cursor: hand; }
+.button:hover { -fx-background-color: #4f8cff; }
+.button.secundario { -fx-background-color: #2a3a57; }
+.cartao { -fx-background-color: #16233a; -fx-background-radius: 8; -fx-border-color: #2a3a57; -fx-border-radius: 8; -fx-padding: 14; }
+.montante { -fx-font-size: 22px; -fx-font-weight: bold; -fx-text-fill: #6ea8ff; }
+.erro { -fx-text-fill: #ff7b7b; }
