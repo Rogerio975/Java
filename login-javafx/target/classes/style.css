@@ -28,6 +28,7 @@
     -fx-alignment: center;
 }
 .erro { -fx-text-fill: #ff8a8a; -fx-font-size: 12px; }
+.aviso { -fx-text-fill: #fbbf24; -fx-font-size: 12px; }
 .text-field {
     -fx-background-color: #0b1426;
     -fx-text-fill: white;
